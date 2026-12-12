@@ -2,7 +2,7 @@
 
 This experimental, source-only MCP server prepares up to ten point assets in **one project**, plus a new **organization-wide form** and its first revision. The form has one section with up to twelve number, text or boolean fields. There are no tools to update or delete existing records, publish answers, configure relationships or change access.
 
-**Write status** — As of December 12, 2026 the [published schema](https://api.overmap.ai/docs/openapi.json) lacks required relationship fields. The server refuses to send credentials or create records while those declarations are missing. The write sequence has only been tested with simulated responses. Keep testing isolated even after the contract is available. The released reader, registry bundle and package have no setup tools.
+**Write status** — As of December 12, 2026 the [published schema](https://api.overmap.ai/docs/openapi.json) lacks required relationship fields. The server refuses to send credentials or create records while those declarations are missing. The write sequence passed simulated responses and an isolated API test with synthetic data. It has not been tested against a live workspace. Keep testing isolated even after the contract is available. The released reader, registry bundle and package have no setup tools.
 
 ## Try it offline
 
