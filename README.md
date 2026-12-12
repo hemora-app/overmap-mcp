@@ -2,9 +2,33 @@
 
 A local read-only MCP server for teams using [Overmap](https://overmap.ai/). Follow one piece of equipment from its project to its inspection submissions and published answers.
 
-## Connect
+## Try a pump inspection without an account
 
-Use Node.js 22 or newer with a trusted MCP client that can launch local stdio servers. Install this package locally. Configure the client to run its installed `overmap-mcp` binary with no arguments. For a source checkout, run `npm ci --ignore-scripts` and have the client run `node` with the full path to `cli.js`.
+With Node.js 22 or newer, run this example from the public source. Installation fetches dependencies. The [walkthrough](examples/pump.mjs) then runs locally with synthetic records, using the actual MCP client and all four tools. It does not read your API key or call Overmap.
+
+```sh
+git clone --branch master https://github.com/hemora-app/overmap-mcp.git
+cd overmap-mcp
+npm ci --ignore-scripts
+node examples/pump.mjs
+```
+
+Expected output
+
+```text
+Synthetic inspection | Training station | Pump 02
+Discharge pressure: 420 kPa
+Published: 2026-01-10T15:00:00Z
+```
+
+Two answer versions belong to this inspection. The draft records 900, so the server omits it. The published version records 420. The example knows the pressure unit from the synthetic form revision. In your project, use the original form revision to interpret field IDs and units. The [Overmap Postman collection](https://www.postman.com/overmapai-6672674/documentation/60848036-5a779a87-bf27-471e-b27f-ebeb2ae40bc6) shows how to retrieve that definition with its fifth request.
+
+## Connect to your own equipment
+
+[Self-service access](https://overmap.ai/pricing/#self-service) is currently free. You need an authorized project with an asset and a recorded inspection to see field data.
+
+- **MCPB client** — Follow the [bundle instructions](bundle/README.md) to install the [GitHub release](https://github.com/hemora-app/overmap-mcp/releases/tag/v0.1.0). Verify its SHA-256 against the [official MCP Registry record](https://registry.modelcontextprotocol.io/v0.1/servers/io.github.hemora-app%2Fovermap-inspections/versions/latest).
+- **Local stdio client** — Use the source checkout above. Set the command to `node` and supply the absolute path to `cli.js` as the only argument. Use Node.js 22 or newer for either route.
 
 Sign in to [Overmap](https://api.overmap.ai/authentication/api-keys/) and create an expiring read-only key on an authorized account. Supply the key through the client's secure environment as `OVERMAP_API_KEY`. Keep credentials out of prompts, source control and shared configuration. Restart the server after changing keys. Remove the key from your environment and revoke it in Overmap when finished.
 

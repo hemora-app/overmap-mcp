@@ -39,7 +39,8 @@ with TemporaryDirectory() as temp:
         "manifest.json": bundle / "manifest.json",
         "server/index.mjs": tmp / "index.mjs",
         "LICENSE": root / "LICENSE",
-        "README.md": root / "README.md",
+        # Keep installed usage notes stable when the repository landing page changes.
+        "README.md": bundle / "USAGE.md",
     }
     for dep in deps:
         files[f"licenses/{dep}/LICENSE"] = root / "node_modules" / dep / "LICENSE"

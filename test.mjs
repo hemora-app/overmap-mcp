@@ -29,13 +29,18 @@ test('stdio handshake, metadata and no-key response',async t=>{
 });
 test('walk inspection from project, retain scope and discard drafts',async t=>{
  const requests=[];
+ const field='00000000-0000-4000-a000-000000000006';
+ const drafts=Array.from({length:25},(_,i)=>({
+   uuid:'00000000-0000-4000-9000-'+String(i+1).padStart(12,'0'),
+   form_submission:submission, published_at:null, values:{[field]:900}
+ }));
  const c=await connect(t,(url,opts)=>{
    requests.push([url,opts]);
    switch(url.pathname){
     case '/projects/':return json([{uuid:project,name:'River',private_data:'secret'}]);
     case '/assets/':return json([{uuid:asset,project,label:'Pump'}]);
     case '/form-submissions/':return json([{uuid:submission,project,asset,form_revision:rev}]);
-    case '/form-submission-field-values/':return url.searchParams.has('cursor') ? json([{uuid:answer,form_submission:submission,published_at:'2026-09-12T00:01:00Z',values:{pressure:7}}]):json([{uuid:answer,form_submission:submission,published_at:null,values:{draft:true}}],'https://api.overmap.ai/form-submission-field-values/?cursor=abc%3D');
+    case '/form-submission-field-values/':return url.searchParams.has('cursor') ? json([{uuid:answer,form_submission:submission,published_at:'2026-09-12T00:01:00Z',values:{[field]:420}}]):json(drafts,'https://api.overmap.ai/form-submission-field-values/?cursor=abc%3D');
    }
  });
  assert.deepEqual((await parsed(c,'list_projects')).results,[{uuid:project,name:'River'}]);
@@ -44,7 +49,9 @@ test('walk inspection from project, retain scope and discard drafts',async t=>{
  const first=await parsed(c,'read_published_answers',{project,submission});
  assert.deepEqual(first,{results:[],nextCursor:'abc='});
  const last=await parsed(c,'read_published_answers',{project,submission,cursor:first.nextCursor});
- assert.equal(last.results[0].values.pressure,7);
+ assert.equal(last.results.length,1);
+ assert.equal(last.results[0].values[field],420);
+ assert.equal(requests[4][0].searchParams.get('cursor'),'abc=');
  assert.equal(requests.length,5);
  for(const [u,o] of requests){
    assert.equal(u.origin,'https://api.overmap.ai');
@@ -88,4 +95,15 @@ test('registry and npm identity agree', async ()=>{
  assert.equal(registry.packages[0].version,pkg.version);
  assert.equal(registry.packages[0].identifier,pkg.name);
  assert.equal(registry.packages[0].environmentVariables[0].isSecret,true);
+});
+
+test('offline pump walkthrough runs without a key and excludes the draft', async () => {
+  const { execFileSync } = await import('node:child_process');
+  const output = execFileSync(process.execPath, ['examples/pump.mjs'], {
+    encoding: 'utf8', timeout: 10000, env: { OVERMAP_API_KEY: '' }
+  });
+  assert.match(output, /Training station .*Pump 02/);
+  assert.match(output, /Discharge pressure: 420 kPa/);
+  assert.match(output, /Published: 2026-01-10T15:00:00Z/);
+  assert.doesNotMatch(output, /900/);
 });

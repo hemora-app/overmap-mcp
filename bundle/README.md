@@ -21,4 +21,6 @@ The build bundles the locked Node dependencies, includes their licenses, uses fi
 
 ## Release maintainers
 
+The release includes [USAGE.md](USAGE.md) as its internal README. Review that file with each version. The repository homepage can change independently of the published checksum.
+
 For a new version, update the package, CLI server version, lockfile, root server metadata and bundle manifest. Generate new metadata with `python3 bundle/build.py --update-metadata` and review the changes. The root descriptor is for npm packaging. The MCP Registry release uses `bundle/server.json`. Only submit after CI and the public release download match the expected SHA-256.
