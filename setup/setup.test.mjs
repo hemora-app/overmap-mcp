@@ -196,3 +196,16 @@ test('source stdio starts in preview only with the reader key',async t=>{
   assert.deepEqual((await client.listTools()).tools.map(t=>t.name),['preview_setup']);
   assert.equal(JSON.parse((await tool(client,'preview_setup')).content[0].text).digest,digest);
 });
+
+test('accept only tiny numeric round-off on an existing two-dimensional point',async t=>{
+  const [lng, lat] = plan.assets[0].geometry.coordinates;
+  for (const [coordinates,valid] of [
+    [[lng + 1e-14,lat],true], [[lng,lat + 1e-8],false], [[String(lng),lat],false], [[lng,lat,0],false]
+  ]) {
+    const f = fixture();
+    f.rows.assets.push({...plan.assets[0], geometry:{type:'Point', coordinates}});
+    const result = await apply(await connect(t,f.request));
+    assert.equal(!result.isError,valid);
+    assert.deepEqual(f.writes,valid ? ['/forms/','/form-revisions/'] : []);
+  }
+});

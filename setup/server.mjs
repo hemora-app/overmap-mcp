@@ -97,7 +97,19 @@ async function apply(plan, key, request, progress) {
     return JSON.parse(Buffer.concat(chunks).toString('utf8'));
   }
   function match(row, expected) {
-    check(Object.keys(expected).every(k => isDeepStrictEqual(row[k],expected[k])));
+    for (const [key, value] of Object.entries(expected)) {
+      if (key !== 'geometry') {
+        check(isDeepStrictEqual(row[key], value));
+        continue;
+      }
+      // GeoJSON serialization can round the last digits of a coordinate.
+      const point = row.geometry;
+      check(point?.type === 'Point' && Array.isArray(point.coordinates) && point.coordinates.length === 2);
+      check(isDeepStrictEqual(Object.keys(point).sort(), ['coordinates', 'type']));
+      check(point.coordinates.every((n, i) =>
+        Number.isFinite(n) && Math.abs(n - value.coordinates[i]) <= 1e-12
+      ));
+    }
   }
   async function lookup(resource, filter, expected) {
     const query = new URLSearchParams({...filter, paginate: 'true', limit: '2'});
