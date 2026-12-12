@@ -1,0 +1,38 @@
+{
+  "name": "overmap-mcp",
+  "version": "0.1.0",
+  "description": "Read Overmap project assets, inspection submissions and published answers from a local MCP client.",
+  "type": "module",
+  "homepage": "https://overmap.ai/",
+  "license": "MIT",
+  "mcpName": "io.github.hemora-app/inspections",
+  "bin": {
+    "overmap-mcp": "cli.js"
+  },
+  "files": [
+    "cli.js",
+    "server.js",
+    "server.json"
+  ],
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "test": "node --test test.mjs"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "1.32.2",
+    "zod": "4.6.7"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/hemora-app/overmap-mcp.git"
+  },
+  "keywords": [
+    "mcp",
+    "overmap",
+    "asset-management",
+    "inspections",
+    "field-data"
+  ]
+}

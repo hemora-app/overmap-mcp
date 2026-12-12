@@ -1,0 +1,91 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { Client } from '@modelcontextprotocol/sdk/client/index.js';
+import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js';
+import { StdioClientTransport } from '@modelcontextprotocol/sdk/client/stdio.js';
+import { createServer } from './server.js';
+const [project,asset,submission,rev,answer] = [1,2,3,4,5].map(i=>'00000000-0000-4000-a000-00000000000'+i);
+const key='synthetic-local-test';
+const json=(results,next=null)=>Response.json({results,next});
+const call=(c,name,args={})=>c.callTool({name,arguments:args});
+const parsed=async (...args)=>{const r=await call(...args);assert.ok(!r.isError,r.content[0].text);return JSON.parse(r.content[0].text)};
+async function connect(t,fn){
+ const c=new Client({name:'offline-tests',version:'1.0.0'});
+ if(fn){
+   const [a,b]=InMemoryTransport.createLinkedPair();
+   const server=createServer(key,fn);
+   await server.connect(b);
+   await c.connect(a);
+ }else await c.connect(new StdioClientTransport({command:process.execPath,args:['cli.js'],env:{OVERMAP_API_KEY:''}}));
+ t.after(()=>c.close());
+ return c;
+}
+test('stdio handshake, metadata and no-key response',async t=>{
+ const c=await connect(t);
+ const {tools}=await c.listTools();
+ assert.equal(tools.length,4);
+ assert.ok(tools.every(tool=>tool.annotations.readOnlyHint));
+ assert.match((await call(c,'list_projects')).content[0].text,/OVERMAP_API_KEY/);
+});
+test('walk inspection from project, retain scope and discard drafts',async t=>{
+ const requests=[];
+ const c=await connect(t,(url,opts)=>{
+   requests.push([url,opts]);
+   switch(url.pathname){
+    case '/projects/':return json([{uuid:project,name:'River',private_data:'secret'}]);
+    case '/assets/':return json([{uuid:asset,project,label:'Pump'}]);
+    case '/form-submissions/':return json([{uuid:submission,project,asset,form_revision:rev}]);
+    case '/form-submission-field-values/':return url.searchParams.has('cursor') ? json([{uuid:answer,form_submission:submission,published_at:'2026-09-12T00:01:00Z',values:{pressure:7}}]):json([{uuid:answer,form_submission:submission,published_at:null,values:{draft:true}}],'https://api.overmap.ai/form-submission-field-values/?cursor=abc%3D');
+   }
+ });
+ assert.deepEqual((await parsed(c,'list_projects')).results,[{uuid:project,name:'River'}]);
+ assert.equal((await parsed(c,'list_assets',{project})).results[0].label,'Pump');
+ assert.equal((await parsed(c,'list_inspections',{project,asset})).results[0].form_revision,rev);
+ const first=await parsed(c,'read_published_answers',{project,submission});
+ assert.deepEqual(first,{results:[],nextCursor:'abc='});
+ const last=await parsed(c,'read_published_answers',{project,submission,cursor:first.nextCursor});
+ assert.equal(last.results[0].values.pressure,7);
+ assert.equal(requests.length,5);
+ for(const [u,o] of requests){
+   assert.equal(u.origin,'https://api.overmap.ai');
+   assert.equal(o.method,'GET');
+   assert.equal(o.redirect,'error');
+   assert.equal(o.headers.Authorization,'Bearer '+key);
+   assert.equal(u.searchParams.get('limit'),'25');
+   assert.equal(u.searchParams.get('paginate'),'true');
+   assert.ok(!u.href.includes(key));
+ }
+ assert.equal(requests[2][0].searchParams.get('asset'),asset);
+ assert.equal(requests[4][0].searchParams.get('form_submission__project'),project);
+ assert.equal(requests[4][0].searchParams.get('form_submission'),submission);
+});
+test('invalid project and URLs never reach fetch',async t=>{
+ let n=0;
+ const c=await connect(t,()=>{n++;});
+ for(const args of [{project:'https://invalid.test'},{project,url:'https://invalid.test'}]){
+  assert.ok((await call(c,'list_assets',args)).isError);
+ }
+ assert.equal(n,0);
+});
+for(const [name,response] of Object.entries({
+ 'different project':()=>json([{uuid:asset,project:rev,label:'private'}]),
+ 'foreign next URL':()=>json([],'https://invalid.test/?cursor=abc'),
+ 'access denied':()=>new Response(key,{status:403}),
+ 'failed request':()=>{throw Error(key)},
+ 'oversize':()=>new Response('x'.repeat(2000001))
+}))test(name,async t=>{
+ const c=await connect(t,response);
+ const r=await call(c,'list_assets',{project});
+ assert.ok(r.isError);
+ assert.doesNotMatch(JSON.stringify(r),/synthetic-local-test|private|invalid.test/);
+});
+test('registry and npm identity agree', async ()=>{
+ const {readFile}=await import('node:fs/promises');
+ const registry=JSON.parse(await readFile('server.json'));
+ const pkg=JSON.parse(await readFile('package.json'));
+ assert.equal(registry.version,pkg.version);
+ assert.equal(registry.name,pkg.mcpName);
+ assert.equal(registry.packages[0].version,pkg.version);
+ assert.equal(registry.packages[0].identifier,pkg.name);
+ assert.equal(registry.packages[0].environmentVariables[0].isSecret,true);
+});
