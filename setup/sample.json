@@ -1,0 +1,35 @@
+{
+  "organization": "d7c1f05b-c1c4-4141-8dfe-cf951d8b7fc2",
+  "project": "e0cbe822-19fa-4e8f-83b8-c9d8c653a7bb",
+  "asset_type": "b743aea8-a109-458e-bf4b-b066e2dbc264",
+  "status": "f4717377-ab56-4974-a248-b60529165da7",
+  "assets": [
+    {
+      "uuid": "39754ad0-20e7-40c9-861d-b0c5cb7fa708",
+      "label": "Sample unit 01",
+      "longitude": -105.4,
+      "latitude": 50.1
+    }
+  ],
+  "form": {
+    "uuid": "8d2ee262-34b5-4ab5-b7c6-5108defceba1",
+    "name": "Condition check",
+    "abbr": "CHECK",
+    "revision": "f0843b01-d1f7-4bf8-a2de-47893fd98219",
+    "section": "abb5e8c0-c57b-40be-b989-719aa8f8760c",
+    "fields": [
+      {
+        "id": "abf3f5cb-cb9d-45ce-bbac-9df63d977b93",
+        "label": "Pressure (kPa)",
+        "type": "number",
+        "required": true
+      },
+      {
+        "id": "971960bc-b2ee-44d6-84b3-893c2308b36d",
+        "label": "Observations",
+        "type": "text",
+        "required": false
+      }
+    ]
+  }
+}
