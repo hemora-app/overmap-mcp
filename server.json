@@ -1,6 +1,6 @@
 {
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
-  "name": "io.github.hemora-app/inspections",
+  "name": "io.github.hemora-app/overmap-inspections",
   "title": "Overmap Inspections",
   "description": "Read Overmap project assets, inspection submissions and published answers with a read-only key.",
   "websiteUrl": "https://overmap.ai/",

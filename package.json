@@ -5,7 +5,7 @@
   "type": "module",
   "homepage": "https://overmap.ai/",
   "license": "MIT",
-  "mcpName": "io.github.hemora-app/inspections",
+  "mcpName": "io.github.hemora-app/overmap-inspections",
   "bin": {
     "overmap-mcp": "cli.js"
   },

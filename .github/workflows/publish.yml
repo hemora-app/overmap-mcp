@@ -5,7 +5,7 @@ on:
       target:
         type: choice
         required: true
-        options: [check, npm, registry]
+        options: [check, npm, registry, migrate-name]
         default: check
         description: Choose npm for an authorized npm release or registry for an existing GitHub MCPB release
 permissions:
@@ -33,7 +33,7 @@ jobs:
       - run: npm pack --dry-run --ignore-scripts
   publish:
     needs: verify
-    if: inputs.target == 'npm' || inputs.target == 'registry'
+    if: inputs.target == 'npm' || (inputs.target == 'registry' || inputs.target == 'migrate-name')
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
@@ -51,7 +51,7 @@ jobs:
         if: inputs.target == 'npm'
         run: npm publish --access public --provenance --ignore-scripts
       - name: Verify published MCP bundle
-        if: inputs.target == 'registry'
+        if: (inputs.target == 'registry' || inputs.target == 'migrate-name')
         run: |
           set -euo pipefail
           url=$(jq -r '.packages[0].identifier' bundle/server.json)
@@ -61,12 +61,13 @@ jobs:
           echo "$expected  release.mcpb" | sha256sum -c -
           cp bundle/server.json server.json
       - name: Install cosign
-        if: inputs.target == 'registry'
+        if: (inputs.target == 'registry' || inputs.target == 'migrate-name')
         uses: sigstore/cosign-installer@6f9f17788090df1f26f669e9d70d6ae9567deba6 # v4.1.2
       - name: Verify publisher and release to the MCP Registry
-        if: inputs.target == 'registry'
+        if: (inputs.target == 'registry' || inputs.target == 'migrate-name')
         env:
           VERSION: v1.8.26
+          TARGET: ${{ inputs.target }}
         run: |
           set -euo pipefail
           archive=mcp-publisher_linux_amd64.tar.gz
@@ -78,4 +79,23 @@ jobs:
             --certificate-oidc-issuer "https://token.actions.githubusercontent.com" "$archive"
           tar xzf "$archive" mcp-publisher
           ./mcp-publisher login github-oidc
-          ./mcp-publisher publish
+          if [[ "$TARGET" == registry ]]; then
+            ./mcp-publisher publish
+          elif [[ "$TARGET" == migrate-name ]]; then
+            test "$(jq -r '.name' server.json)" = 'io.github.hemora-app/overmap-inspections'
+            curl -fsS 'https://registry.modelcontextprotocol.io/v0.1/servers/io.github.hemora-app%2Fovermap-inspections/versions/0.1.0' -o canonical.json
+            jq -e --arg sha "$(jq -r '.packages[0].fileSha256' server.json)" '
+              .server.name == "io.github.hemora-app/overmap-inspections" and
+              .server.packages[0].fileSha256 == $sha and
+              ._meta["io.modelcontextprotocol.registry/official"].status == "active"
+            ' canonical.json
+            curl -fsS 'https://registry.modelcontextprotocol.io/v0.1/servers?search=overmap&version=latest' -o search.json
+            jq -e 'any(.servers[]; .server.name == "io.github.hemora-app/overmap-inspections" and ._meta["io.modelcontextprotocol.registry/official"].status == "active")' search.json
+            curl -fsS 'https://registry.modelcontextprotocol.io/v0.1/servers/io.github.hemora-app%2Finspections/versions/0.1.0' -o prior.json
+            jq -e --slurpfile old prior.json '
+              .server.packages == $old[0].server.packages and
+              $old[0].server.name == "io.github.hemora-app/inspections" and
+              $old[0].server.version == "0.1.0"
+            ' canonical.json
+            ./mcp-publisher status --status deprecated --message 'Use io.github.hemora-app/overmap-inspections. The same verified bundle remains available.' io.github.hemora-app/inspections 0.1.0
+          fi
