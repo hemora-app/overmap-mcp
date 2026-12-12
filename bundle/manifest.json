@@ -1,0 +1,31 @@
+{
+  "manifest_version": "0.3",
+  "name": "overmap-inspections",
+  "display_name": "Overmap Inspections",
+  "version": "0.1.0",
+  "description": "Read Overmap projects, equipment, inspection submissions and published answers with a read-only key.",
+  "author": {"name": "Wôrdn Inc.", "url": "https://overmap.ai/"},
+  "homepage": "https://overmap.ai/",
+  "support": "https://overmap.ai/contact/",
+  "repository": {"type": "git", "url": "https://github.com/hemora-app/overmap-mcp"},
+  "license": "MIT",
+  "server": {
+    "type": "node",
+    "entry_point": "server/index.mjs",
+    "mcp_config": {
+      "command": "node",
+      "args": ["${__dirname}/server/index.mjs"],
+      "env": {"OVERMAP_API_KEY": "${user_config.api_key}"}
+    }
+  },
+  "user_config": {
+    "api_key": {
+      "type": "string",
+      "title": "Overmap read-only API key",
+      "description": "Create an expiring, read-only key for an authorized Overmap account. Enter the key without the Bearer prefix.",
+      "sensitive": true,
+      "required": true
+    }
+  },
+  "compatibility": {"runtimes": {"node": ">=22.0.0"}}
+}

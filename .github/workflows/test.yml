@@ -19,4 +19,6 @@ jobs:
           package-manager-cache: false
       - run: npm ci --ignore-scripts
       - run: npm test
+      - run: npm ci --prefix bundle --ignore-scripts
+      - run: python3 bundle/build.py
       - run: npm pack --dry-run --ignore-scripts

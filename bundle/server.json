@@ -1,0 +1,22 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.hemora-app/inspections",
+  "title": "Overmap Inspections",
+  "description": "Read Overmap project assets, inspection submissions and published answers with a read-only key.",
+  "websiteUrl": "https://overmap.ai/",
+  "version": "0.1.0",
+  "packages": [
+    {
+      "registryType": "mcpb",
+      "identifier": "https://github.com/hemora-app/overmap-mcp/releases/download/v0.1.0/overmap-inspections-0.1.0.mcpb",
+      "fileSha256": "9d1ed0577a73462d7df4d4c9dc5453c8fac64908dabf6c64dd805179c01469a9",
+      "transport": {
+        "type": "stdio"
+      }
+    }
+  ],
+  "repository": {
+    "source": "github",
+    "url": "https://github.com/hemora-app/overmap-mcp"
+  }
+}

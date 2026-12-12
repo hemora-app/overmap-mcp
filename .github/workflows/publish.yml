@@ -7,7 +7,7 @@ on:
         required: true
         options: [check, npm, registry]
         default: check
-        description: Choose npm for an authorized release or registry once npm is live
+        description: Choose npm for an authorized npm release or registry for an existing GitHub MCPB release
 permissions:
   contents: read
 concurrency:
@@ -28,6 +28,8 @@ jobs:
           package-manager-cache: false
       - run: npm ci --ignore-scripts
       - run: npm test
+      - run: npm ci --prefix bundle --ignore-scripts
+      - run: python3 bundle/build.py
       - run: npm pack --dry-run --ignore-scripts
   publish:
     needs: verify
@@ -48,12 +50,16 @@ jobs:
       - name: Release with npm trusted publishing
         if: inputs.target == 'npm'
         run: npm publish --access public --provenance --ignore-scripts
-      - name: Require matching public package
+      - name: Verify published MCP bundle
         if: inputs.target == 'registry'
         run: |
           set -euo pipefail
-          package=$(jq -r '.name + "@" + .version' package.json)
-          test "$(npm view "$package" mcpName)" = "$(jq -r '.name' server.json)"
+          url=$(jq -r '.packages[0].identifier' bundle/server.json)
+          expected=$(jq -r '.packages[0].fileSha256' bundle/server.json)
+          [[ "$url" == https://github.com/hemora-app/overmap-mcp/releases/download/v*/*.mcpb ]]
+          curl -fsSL --proto '=https' --proto-redir '=https' "$url" -o release.mcpb
+          echo "$expected  release.mcpb" | sha256sum -c -
+          cp bundle/server.json server.json
       - name: Install cosign
         if: inputs.target == 'registry'
         uses: sigstore/cosign-installer@6f9f17788090df1f26f669e9d70d6ae9567deba6 # v4.1.2
