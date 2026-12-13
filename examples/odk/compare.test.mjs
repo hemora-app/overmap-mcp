@@ -97,3 +97,32 @@ test('a padded equipment tag cannot silently hide a more recent reading', () => 
   mapping.equipmentId = ' P-002';
   assert.throws(() => compare(...args), /whitespace/);
 });
+
+test('review and deletion status come before an optional tag, but never bypass snapshot checks', () => {
+  const args = sample();
+  const [, odk] = args;
+  const row = odk.value[1];
+  row.equipment_id = null;
+  for (const reviewState of ['rejected', null, 'edited', 'hasIssues']) {
+    row.__system.reviewState = reviewState;
+    assert.equal(compare(...args).change_kpa, 15);
+  }
+  row.__system.reviewState = 'approved';
+  assert.throws(() => compare(...args), /Missing ID/);
+  row.__system.deletedAt = '2026-01-14T09:00:00Z';
+  assert.equal(compare(...args).change_kpa, 15);
+  delete row.__system.deletedAt;
+  assert.throws(() => compare(...args), /metadata/);
+  row.__id = odk.value[0].__id;
+  assert.throws(() => compare(...args), /Duplicate/);
+});
+
+test('malformed review status cannot hide a newer reading', () => {
+  const args = sample();
+  const row = args[1].value[1];
+  row.__system.reviewState = 'approved ';
+  assert.throws(() => compare(...args), /review state/);
+  row.__system.reviewState = 'approved';
+  row.__system.deletedAt = '';
+  assert.throws(() => compare(...args), /timestamp/);
+});

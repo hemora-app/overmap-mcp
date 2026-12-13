@@ -52,10 +52,13 @@ export function compare(mapping, odk, submission, answers) {
   for (const row of odk.value) {
     check(!seen.has(id(row.__id)), 'Duplicate ODK submission');
     seen.add(row.__id);
-    if (id(row.equipment_id) !== equipment) continue;
     check(row.__system && Object.hasOwn(row.__system, 'deletedAt') &&
       Object.hasOwn(row.__system, 'reviewState'), 'Include ODK review and deletion metadata');
-    if (row.__system.reviewState !== 'approved' || row.__system.deletedAt !== null) continue;
+    const { reviewState, deletedAt } = row.__system;
+    check([null, 'edited', 'hasIssues', 'rejected', 'approved'].includes(reviewState), 'Unknown ODK review state');
+    if (deletedAt !== null) instant(deletedAt);
+    if (reviewState !== 'approved' || deletedAt !== null) continue;
+    if (id(row.equipment_id) !== equipment) continue;
     const time = instant(row.inspected_at);
     if (time < visit) prior.push({ time, row });
   }

@@ -37,7 +37,11 @@ node --test examples/pump-history.test.mjs
 | Jan 10 | Jan 17 | M-017 | 420 kPa |
 | Jan 16 | Jan 16 | M-024 | 435 kPa |
 
-The MCP client reads published answers for one pump, including the page after a 900 kPa draft. Your app keeps a separate [installation log](examples/motor-history.mjs). Match each visit using the inspection time captured on the form. A visit at the exact changeover belongs to the new motor. A gap or overlap stops the export.
+The MCP client reads published answers for one pump, including the page after a 900 kPa draft. Your app keeps a separate [installation log](examples/motor-history.mjs). Match each visit using the inspection time captured on the form. A visit at the exact changeover belongs to the new motor.
+
+Use one register with unique pump IDs and individual motor serial numbers. Include moves between pumps. At the visit time, the example expects exactly one motor on the pump and checks that the same motor is absent from every other pump in the log. For example, M-024 can move from P-002 to P-003 at noon if the old installation ends when the new one starts. Check for missing transfers and reused tags before reporting.
+
+An inspection with no publication contributes no reading. If a crew publishes 435 kPa and then corrects it to 450 kPa on the same submission, review the edits and select one answer ID before reporting that visit. The example stops to prevent a double count.
 
 For a live project, [set up QR labels and a mobile inspection form](https://overmap.ai/developers/pump-inspections/). Map each pump ID to its project and asset UUIDs. Include a visit time in UTC and a numeric pressure field in kPa. Verify both field IDs against the submitted form revision. You can also [export published answers as JSON through REST](https://overmap.ai/developers/#json-export).
 

@@ -33,6 +33,8 @@ Save four files in a private directory outside the checkout. Keep credentials, s
 
 ### What stays in each system
 
+An incomplete rejected submission can have a blank equipment tag. The report checks submission IDs, [review states](https://docs.getodk.org/central-api-submission-management/) and deletion timestamps first. It skips deleted or unapproved records before reading their tags. A blank or padded tag on an active approved record stops the comparison so a newer reading cannot disappear from the history.
+
 The ODK photo name is a reference. Check it against the [submission's attachments](https://docs.getodk.org/central-api-submission-management/) before using it as evidence. The report never downloads photos. Keep Overmap evidence attached to the matching submission and published version. See [how to match inspection photos](https://overmap.ai/use-cases/contractor-inspections/).
 
 This script compares two readings from local snapshots. It does not transfer records, keep changes in sync or run a hosted connector. Refresh the exports after edits. When installation history matters, keep a [separate component log](https://overmap.ai/developers/pump-inspections/).
