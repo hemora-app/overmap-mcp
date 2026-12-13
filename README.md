@@ -58,6 +58,12 @@ Already using ODK Collect? [Compare an approved ODK reading with a published Ove
 node examples/odk/compare.mjs
 ```
 
+## Export equipment inspections as named Python rows
+
+Already collecting inspections in ODK or KoboToolbox? [Create a follow-up list from published Overmap inspections](examples/inspection-rows/README.md#send-a-follow-up-list-to-odk-or-kobotoolbox) and check the pump tag against the crew's assignment.
+
+[Run a local Python example](examples/inspection-rows/README.md) that matches physical tags to assets and resolves each visit’s original field IDs. A published zero stays zero and a later draft stays out. The example includes a matching [XLSForm checklist](examples/inspection-rows/pump-inspection.xlsx) for ODK and KoboToolbox. Use Python 3.11 or newer. No third-party packages or API key are needed.
+
 ## Try an inspection
 
 Ask your agent to find an accessible project and list its equipment. Select one asset and ask for the inspection submissions and published answer versions attached to that record.

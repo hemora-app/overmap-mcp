@@ -1,0 +1,48 @@
+[
+  {
+    "id": "ad93d83c-cfae-5756-8801-7c750cf1a73f",
+    "type": "section",
+    "label": "Inspection",
+    "fields": [
+      {
+        "id": "16fcaeb0-188c-511f-ae8a-dceed6a3ccd8",
+        "type": "string",
+        "label": "Equipment ID",
+        "required": true
+      },
+      {
+        "id": "b560fe96-20b5-5e6d-a3b5-f46a49e9d09f",
+        "type": "string",
+        "label": "Visit time with UTC offset",
+        "required": true
+      },
+      {
+        "id": "b1f340fb-9226-537a-a993-4f693ec79420",
+        "type": "number",
+        "label": "Discharge pressure (kPa)",
+        "required": true
+      },
+      {
+        "id": "55f30450-b577-58c8-bffa-c935553b980b",
+        "type": "radio",
+        "label": "Condition",
+        "options": [
+          {
+            "label": "Clear",
+            "value": "clear"
+          },
+          {
+            "label": "Review needed",
+            "value": "review"
+          },
+          {
+            "label": "Unable to assess",
+            "value": "unknown"
+          }
+        ],
+        "required": true
+      }
+    ],
+    "conditions": {}
+  }
+]

@@ -22,6 +22,10 @@ The JSON output gives **+15 kPa** for P-002, with identifiers for both source re
 
 The Jan 10 reading arrived after the Jan 16 visit. Sorting by upload time would miss it. The report also excludes a rejected reading and a reading for P-003. Publication in Overmap does not establish supervisor approval.
 
+## Start a new checklist
+
+The [pump inspection XLSForm and matching Overmap questions](../inspection-rows/README.md#reuse-the-four-questions) use the same equipment, visit time and pressure names as this comparison. The workbook defines questions. Central supplies the separate review and deletion metadata.
+
 ## Compare your own exports
 
 Save four files in a private directory outside the checkout. Keep credentials, submission details and photos out of public repositories and prompts. Run `node compare.mjs /path/to/private-directory`.
