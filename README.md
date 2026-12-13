@@ -2,6 +2,8 @@
 
 A local read-only MCP server for teams using [Overmap](https://overmap.ai/). Follow one piece of equipment from its project to its inspection submissions and published answers.
 
+Install the [verified MCPB bundle](bundle/README.md) or run the source checkout with Node.js 22 or newer. The [install manifest](server.json) points to the GitHub release. There is no published npm package for this version.
+
 ## Try a pump inspection without an account
 
 With Node.js 22 or newer, run this example from the public source. Installation fetches dependencies. The [walkthrough](examples/pump.mjs) then runs locally with synthetic records, using the actual MCP client and all four tools. It does not read your API key or call Overmap.

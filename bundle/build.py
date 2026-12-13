@@ -66,8 +66,11 @@ registry["packages"] = [{
     "fileSha256": sha,
     "transport": {"type": "stdio"}
 }]
-target = bundle / "server.json"
+targets = (root / "server.json", bundle / "server.json")
 if sys.argv[1:] == ["--update-metadata"]:
-    target.write_text(json.dumps(registry, indent=2) + "\n")
-elif json.loads(target.read_text()) != registry:
-    sys.exit("Rebuilt bundle differs from committed registry metadata.")
+    for target in targets:
+        target.write_text(json.dumps(registry, indent=2) + "\n")
+else:
+    for target in targets:
+        if json.loads(target.read_text()) != registry:
+            sys.exit(f"Rebuilt bundle differs from {target.relative_to(root)}.")

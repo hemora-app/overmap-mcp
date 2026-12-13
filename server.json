@@ -7,21 +7,12 @@
   "version": "0.1.0",
   "packages": [
     {
-      "registryType": "npm",
-      "identifier": "overmap-mcp",
-      "version": "0.1.0",
+      "registryType": "mcpb",
+      "identifier": "https://github.com/hemora-app/overmap-mcp/releases/download/v0.1.0/overmap-inspections-0.1.0.mcpb",
+      "fileSha256": "9d1ed0577a73462d7df4d4c9dc5453c8fac64908dabf6c64dd805179c01469a9",
       "transport": {
         "type": "stdio"
-      },
-      "environmentVariables": [
-        {
-          "name": "OVERMAP_API_KEY",
-          "description": "Overmap read-only key for an authorized account",
-          "isRequired": true,
-          "isSecret": true,
-          "format": "string"
-        }
-      ]
+      }
     }
   ],
   "repository": {

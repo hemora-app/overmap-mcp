@@ -90,15 +90,26 @@ for(const [name,response] of Object.entries({
  assert.ok(r.isError);
  assert.doesNotMatch(JSON.stringify(r),/synthetic-local-test|private|invalid.test/);
 });
-test('registry and npm identity agree', async ()=>{
+test('the source checkout advertises only the verified MCPB install', async ()=>{
  const {readFile}=await import('node:fs/promises');
  const registry=JSON.parse(await readFile('server.json'));
  const pkg=JSON.parse(await readFile('package.json'));
+ const bundle=JSON.parse(await readFile('bundle/server.json'));
+ const manifest=JSON.parse(await readFile('bundle/manifest.json'));
+ assert.deepEqual(registry,bundle);
  assert.equal(registry.version,pkg.version);
  assert.equal(registry.name,pkg.mcpName);
- assert.equal(registry.packages[0].version,pkg.version);
- assert.equal(registry.packages[0].identifier,pkg.name);
- assert.equal(registry.packages[0].environmentVariables[0].isSecret,true);
+ assert.equal(manifest.version,pkg.version);
+ assert.equal(registry.packages.length,1);
+ const [install]=registry.packages;
+ assert.equal(install.registryType,'mcpb');
+ assert.equal(install.identifier,
+   `https://github.com/hemora-app/overmap-mcp/releases/download/v${pkg.version}/overmap-inspections-${pkg.version}.mcpb`);
+ assert.match(install.fileSha256,/^[0-9a-f]{64}$/);
+ assert.equal(install.transport.type,'stdio');
+ assert.equal(manifest.user_config.api_key.sensitive,true);
+ assert.equal(manifest.user_config.api_key.required,true);
+ assert.deepEqual(manifest.server.mcp_config.env,{OVERMAP_API_KEY:'${user_config.api_key}'});
 });
 
 test('offline pump walkthrough runs without a key and excludes the draft', async () => {
