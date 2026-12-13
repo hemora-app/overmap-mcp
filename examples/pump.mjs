@@ -5,6 +5,11 @@ import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js';
 import { createServer } from '../server.js';
 
+if (process.argv.length > 2) {
+  console.error('This example uses synthetic records only. Run node examples/pump.mjs without arguments.');
+  process.exit(2);
+}
+
 const uuid = n => '00000000-0000-4000-8000-' + String(n).padStart(12, '0');
 const project = uuid(1), pump = uuid(2), inspection = uuid(3), revision = uuid(4);
 const pressure = uuid(5);

@@ -3,7 +3,12 @@ import assert from 'node:assert/strict';
 import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js';
 import { createServer } from '../server.js';
-import { installations, motorAt, utc } from './motor-history.mjs';
+import { installations, motorAt, singlePublication, utc } from './motor-history.mjs';
+
+if (process.argv.length > 2) {
+  console.error('This example uses synthetic records only. Run node examples/pump-history.mjs without arguments.');
+  process.exit(2);
+}
 
 const uuid = n => '00000000-0000-4000-8000-' + String(n).padStart(12, '0');
 // The app saved this mapping when it registered the pump.
@@ -65,22 +70,27 @@ try {
   await server.connect(serverSide);
   await client.connect(clientSide);
   const readings = [];
+  const seen = new Set();
   const { project, asset } = pump;
   for await (const record of records('list_inspections', { project, asset })) {
     // Only this synthetic form revision defines these two fields and units.
     assert.equal(record.form_revision, revision);
-    for await (const answer of records('read_published_answers', { project, submission: record.uuid })) {
-      const inspected = answer.values[visitTime];
-      const pressure = answer.values[pressureKpa];
-      assert.ok(Number.isFinite(pressure));
-      readings.push({
-        pump_id: pump.id, submission_id: record.uuid, answer_id: answer.uuid,
-        inspected_at_utc: inspected, published_at_utc: answer.published_at,
-        component_id: motorAt(installations, pump.id, inspected), pressure_kpa: pressure
-      });
-    }
+    assert.ok(!seen.has(record.uuid), 'Duplicate inspection across pages');
+    seen.add(record.uuid);
+    const answers = records('read_published_answers', { project, submission: record.uuid });
+    const answer = await singlePublication(answers, record.uuid);
+    if (!answer) continue;
+    const inspected = answer.values[visitTime];
+    const pressure = answer.values[pressureKpa];
+    assert.ok(Number.isFinite(pressure));
+    readings.push({
+      pump_id: pump.id, submission_id: record.uuid, answer_id: answer.uuid,
+      inspected_at_utc: inspected, published_at_utc: answer.published_at,
+      component_id: motorAt(installations, pump.id, inspected), pressure_kpa: pressure
+    });
   }
   readings.sort((a, b) => utc(a.inspected_at_utc).localeCompare(utc(b.inspected_at_utc)));
+  console.error('Synthetic motor history. No user data was read.');
   console.log(JSON.stringify(readings, null, 2));
 } finally {
   await client.close();
