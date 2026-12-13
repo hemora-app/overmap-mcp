@@ -32,6 +32,14 @@ Two answer versions belong to this inspection. The draft records 900, so the ser
 
 Sign in to [Overmap](https://api.overmap.ai/authentication/api-keys/) and create an expiring read-only key on an authorized account. Supply the key through the client's secure environment as `OVERMAP_API_KEY`. Keep credentials out of prompts, source control and shared configuration. Restart the server after changing keys. Remove the key from your environment and revoke it in Overmap when finished.
 
+## Compare an ODK Central export with an Overmap inspection
+
+Already using ODK Collect? [Compare an approved ODK reading with a published Overmap answer](examples/odk/README.md) by equipment ID and visit time. The offline example reads synthetic JSON from both systems and reports a 15 kPa increase for one pump. It requires Node.js 22 or later and no dependencies.
+
+```sh
+node examples/odk/compare.mjs
+```
+
 ## Try an inspection
 
 Ask your agent to find an accessible project and list its equipment. Select one asset and ask for the inspection submissions and published answer versions attached to that record.

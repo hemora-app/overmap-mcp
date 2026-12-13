@@ -1,0 +1,9 @@
+{
+  "odkContext": "https://central.example/v1/projects/7/forms/pumps.svc/$metadata#Submissions",
+  "equipmentId": "P-002",
+  "project": "00000000-0000-4000-8000-000000000001",
+  "asset": "00000000-0000-4000-8000-000000000002",
+  "formRevision": "00000000-0000-4000-8000-000000000004",
+  "inspectedAtField": "00000000-0000-4000-8000-000000000005",
+  "pressureKpaField": "00000000-0000-4000-8000-000000000006"
+}
