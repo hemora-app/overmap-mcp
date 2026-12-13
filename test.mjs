@@ -31,6 +31,32 @@ test('stdio handshake, metadata and no-key response',async t=>{
  assert.ok(tools.every(tool=>tool.annotations.readOnlyHint));
  assert.match((await call(c,'list_projects')).content[0].text,/OVERMAP_API_KEY/);
 });
+test('keyless local tool catalog matches the README and detects stale arguments', async () => {
+  const { execFileSync } = await import('node:child_process');
+  const output = execFileSync(process.execPath, ['scripts/list-tools.mjs'], {
+    encoding: 'utf8', timeout: 15000, env: {}
+  });
+  const catalog = JSON.parse(output);
+  const readme = readFileSync(new URL('./README.md', import.meta.url), 'utf8');
+  function checkTable(markdown) {
+    const lines = markdown.split(/\r?\n/);
+    const header = lines.indexOf('| Tool | Required arguments | Result |');
+    assert.notEqual(header, -1, 'Missing README tool table');
+    const tools = [];
+    for (const line of lines.slice(header + 2)) {
+      if (!line.startsWith('|')) break;
+      const [, name, args] = line.split('|').map(cell => cell.trim());
+      const required = args === 'none' ? [] : args.split(',').map(arg => arg.trim());
+      tools.push({ name, required, optional: ['cursor'] });
+    }
+    assert.ok(tools.length > 0);
+    assert.deepEqual(catalog, { mode: 'local-stdio', tools });
+  }
+  checkTable(readme);
+  assert.throws(() => checkTable(readme.replace('| list_assets |', '| old_tool |')), assert.AssertionError);
+  assert.throws(() => checkTable(readme.replace('| project, asset |', '| project |')), assert.AssertionError);
+});
+
 test('walk inspection from project, retain scope and discard drafts',async t=>{
  const requests=[];
  const field='00000000-0000-4000-a000-000000000006';
@@ -90,15 +116,26 @@ for(const [name,response] of Object.entries({
  assert.ok(r.isError);
  assert.doesNotMatch(JSON.stringify(r),/synthetic-local-test|private|invalid.test/);
 });
-test('registry and npm identity agree', async ()=>{
+test('the source checkout advertises only the verified MCPB install', async ()=>{
  const {readFile}=await import('node:fs/promises');
  const registry=JSON.parse(await readFile('server.json'));
  const pkg=JSON.parse(await readFile('package.json'));
+ const bundle=JSON.parse(await readFile('bundle/server.json'));
+ const manifest=JSON.parse(await readFile('bundle/manifest.json'));
+ assert.deepEqual(registry,bundle);
  assert.equal(registry.version,pkg.version);
  assert.equal(registry.name,pkg.mcpName);
- assert.equal(registry.packages[0].version,pkg.version);
- assert.equal(registry.packages[0].identifier,pkg.name);
- assert.equal(registry.packages[0].environmentVariables[0].isSecret,true);
+ assert.equal(manifest.version,pkg.version);
+ assert.equal(registry.packages.length,1);
+ const [install]=registry.packages;
+ assert.equal(install.registryType,'mcpb');
+ assert.equal(install.identifier,
+   `https://github.com/hemora-app/overmap-mcp/releases/download/v${pkg.version}/overmap-inspections-${pkg.version}.mcpb`);
+ assert.match(install.fileSha256,/^[0-9a-f]{64}$/);
+ assert.equal(install.transport.type,'stdio');
+ assert.equal(manifest.user_config.api_key.sensitive,true);
+ assert.equal(manifest.user_config.api_key.required,true);
+ assert.deepEqual(manifest.server.mcp_config.env,{OVERMAP_API_KEY:'${user_config.api_key}'});
 });
 
 test('offline pump walkthrough runs without a key and excludes the draft', async () => {
