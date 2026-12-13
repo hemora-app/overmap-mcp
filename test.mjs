@@ -8,6 +8,7 @@ import { createServer } from './server.js';
 import { readFileSync } from 'node:fs';
 import { compare } from './examples/odk/compare.mjs';
 import './examples/odk/compare.test.mjs';
+import './fields/fields.test.mjs';
 const [project,asset,submission,rev,answer] = [1,2,3,4,5].map(i=>'00000000-0000-4000-a000-00000000000'+i);
 const key='synthetic-local-test';
 const json=(results,next=null)=>Response.json({results,next});

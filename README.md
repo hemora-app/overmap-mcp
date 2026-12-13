@@ -23,6 +23,10 @@ Published: 2026-01-10T15:00:00Z
 
 Two answer versions belong to this inspection. The draft records 900, so the server omits it. The published version records 420. The example knows the pressure unit from the synthetic form revision. In your project, use the original form revision to interpret field IDs and units. The [Overmap Postman collection](https://www.postman.com/overmapai-6672674/documentation/60848036-5a779a87-bf27-471e-b27f-ebeb2ae40bc6) shows how to retrieve that definition with its fifth request.
 
+## Interpret a field ID after the form changes
+
+What if a crew recorded pressure in kPa before a form changed to psi? [Look up the original question and choice labels](fields/README.md) with the optional read-only source command. Run `node fields/demo.mjs` from the same checkout to try it offline. The released 0.1.0 bundle keeps its four existing tools.
+
 ## Match pump inspections to motor installation history
 
 Which motor was on pump P-002 when the crew took a pressure reading? The crew replaced M-017 with M-024 on January 15. In this [offline example](examples/pump-history.mjs), the first inspection was published two days after the swap. Run it from the same checkout to print both readings as JSON.
