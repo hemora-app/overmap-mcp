@@ -27,6 +27,8 @@ Two answer versions belong to this inspection. The draft records 900, so the ser
 
 Which motor was on pump P-002 when the crew took a pressure reading? The crew replaced M-017 with M-024 on January 15. In this [offline example](examples/pump-history.mjs), the first inspection was published two days after the swap. Run it from the same checkout to print both readings as JSON.
 
+Both pump demos use built-in synthetic records and take no arguments. For your own inspections, [connect to your equipment](#connect-to-your-own-equipment) with a read-only key. Keep keys and filenames out of the demo commands.
+
 ```sh
 node examples/pump-history.mjs
 node --test examples/pump-history.test.mjs

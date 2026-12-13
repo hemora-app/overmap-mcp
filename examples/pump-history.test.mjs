@@ -1,14 +1,30 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { execFileSync } from 'node:child_process';
+import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { installations, motorAt, singlePublication } from './motor-history.mjs';
 
+for (const script of ['pump.mjs', 'pump-history.mjs']) {
+  test(`${script} rejects filenames instead of returning unrelated sample readings`, () => {
+    const example = fileURLToPath(new URL('./' + script, import.meta.url));
+    const result = spawnSync(process.execPath, [example, 'private-readings.csv'], {
+      encoding: 'utf8', timeout: 10000, env: {}
+    });
+    assert.equal(result.status, 2);
+    assert.equal(result.stdout, '');
+    assert.match(result.stderr, /synthetic records only/i);
+    assert.doesNotMatch(result.stderr, /private-readings/);
+  });
+}
+
 test('a late publication stays with the original motor and a draft-only page is skipped', () => {
   const example = fileURLToPath(new URL('./pump-history.mjs', import.meta.url));
-  const rows = JSON.parse(execFileSync(process.execPath, [example], {
+  const result = spawnSync(process.execPath, [example], {
     encoding: 'utf8', timeout: 10000, env: { OVERMAP_API_KEY: '' }
-  }));
+  });
+  assert.equal(result.status, 0);
+  assert.match(result.stderr, /Synthetic motor history/);
+  const rows = JSON.parse(result.stdout);
   assert.deepEqual(rows.map(row => [
     row.pump_id, row.inspected_at_utc, row.published_at_utc, row.component_id, row.pressure_kpa
   ]), [

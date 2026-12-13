@@ -5,6 +5,11 @@ import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js';
 import { createServer } from '../server.js';
 import { installations, motorAt, singlePublication, utc } from './motor-history.mjs';
 
+if (process.argv.length > 2) {
+  console.error('This example uses synthetic records only. Run node examples/pump-history.mjs without arguments.');
+  process.exit(2);
+}
+
 const uuid = n => '00000000-0000-4000-8000-' + String(n).padStart(12, '0');
 // The app saved this mapping when it registered the pump.
 const pump = { id: 'P-002', project: uuid(1), asset: uuid(2) };
@@ -85,6 +90,7 @@ try {
     });
   }
   readings.sort((a, b) => utc(a.inspected_at_utc).localeCompare(utc(b.inspected_at_utc)));
+  console.error('Synthetic motor history. No user data was read.');
   console.log(JSON.stringify(readings, null, 2));
 } finally {
   await client.close();
