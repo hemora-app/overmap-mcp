@@ -5,6 +5,9 @@ import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js';
 import { StdioClientTransport } from '@modelcontextprotocol/sdk/client/stdio.js';
 import { createServer } from './server.js';
+import { readFileSync } from 'node:fs';
+import { compare } from './examples/odk/compare.mjs';
+import './examples/odk/compare.test.mjs';
 const [project,asset,submission,rev,answer] = [1,2,3,4,5].map(i=>'00000000-0000-4000-a000-00000000000'+i);
 const key='synthetic-local-test';
 const json=(results,next=null)=>Response.json({results,next});
@@ -107,4 +110,23 @@ test('offline pump walkthrough runs without a key and excludes the draft', async
   assert.match(output, /Discharge pressure: 420 kPa/);
   assert.match(output, /Published: 2026-01-10T15:00:00Z/);
   assert.doesNotMatch(output, /900/);
+});
+
+test('ODK comparison uses the asset and answer IDs returned by the MCP tools', async t => {
+  const load = name => JSON.parse(readFileSync(new URL('./examples/odk/sample/' + name + '.json', import.meta.url), 'utf8'));
+  const mapping = load('mapping');
+  const record = load('submission');
+  const answers = load('answers');
+  const client = await connect(t, url => {
+    if (url.pathname === '/form-submissions/') return json([record]);
+    assert.equal(url.pathname, '/form-submission-field-values/');
+    return json(answers);
+  });
+  const { project, asset } = mapping;
+  const [inspection] = (await parsed(client, 'list_inspections', { project, asset })).results;
+  const [answer] = (await parsed(client, 'read_published_answers', { project, submission: inspection.uuid })).results;
+  const result = compare(mapping, load('odk'), inspection, answers);
+  assert.equal(result.overmap.submission_id, answer.submission);
+  assert.equal(result.overmap.answer_id, answer.uuid);
+  assert.equal(result.overmap.pressure_kpa, answer.values[mapping.pressureKpaField]);
 });
