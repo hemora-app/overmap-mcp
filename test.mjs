@@ -31,6 +31,32 @@ test('stdio handshake, metadata and no-key response',async t=>{
  assert.ok(tools.every(tool=>tool.annotations.readOnlyHint));
  assert.match((await call(c,'list_projects')).content[0].text,/OVERMAP_API_KEY/);
 });
+test('keyless local tool catalog matches the README and detects stale arguments', async () => {
+  const { execFileSync } = await import('node:child_process');
+  const output = execFileSync(process.execPath, ['scripts/list-tools.mjs'], {
+    encoding: 'utf8', timeout: 15000, env: {}
+  });
+  const catalog = JSON.parse(output);
+  const readme = readFileSync(new URL('./README.md', import.meta.url), 'utf8');
+  function checkTable(markdown) {
+    const lines = markdown.split(/\r?\n/);
+    const header = lines.indexOf('| Tool | Required arguments | Result |');
+    assert.notEqual(header, -1, 'Missing README tool table');
+    const tools = [];
+    for (const line of lines.slice(header + 2)) {
+      if (!line.startsWith('|')) break;
+      const [, name, args] = line.split('|').map(cell => cell.trim());
+      const required = args === 'none' ? [] : args.split(',').map(arg => arg.trim());
+      tools.push({ name, required, optional: ['cursor'] });
+    }
+    assert.ok(tools.length > 0);
+    assert.deepEqual(catalog, { mode: 'local-stdio', tools });
+  }
+  checkTable(readme);
+  assert.throws(() => checkTable(readme.replace('| list_assets |', '| old_tool |')), assert.AssertionError);
+  assert.throws(() => checkTable(readme.replace('| project, asset |', '| project |')), assert.AssertionError);
+});
+
 test('walk inspection from project, retain scope and discard drafts',async t=>{
  const requests=[];
  const field='00000000-0000-4000-a000-000000000006';

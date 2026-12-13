@@ -1,6 +1,6 @@
 # Overmap Inspections
 
-A local read-only MCP server for teams using [Overmap](https://overmap.ai/). Follow one piece of equipment from its project to its inspection submissions and published answers.
+Use this local, read-only MCP server to look up equipment inspections in [Overmap](https://overmap.ai/). Follow one asset from its project to its inspection submissions and published answers. Your MCP client starts the process on your computer and communicates over standard input and output (stdio). There is no remote MCP endpoint for this server.
 
 Install the [verified MCPB bundle](bundle/README.md) or run the source checkout with Node.js 22 or newer. The [install manifest](server.json) points to the GitHub release. There is no published npm package for this version.
 
@@ -63,6 +63,16 @@ node examples/odk/compare.mjs
 ```
 
 ## Try an inspection
+
+### Which inspection tools are available?
+
+From the source checkout after `npm ci --ignore-scripts`, run the [local tool check](scripts/list-tools.mjs).
+
+```sh
+node scripts/list-tools.mjs
+```
+
+This runs the MCP `tools/list` request with an empty key. It prints the tool names and arguments as JSON without contacting Overmap. Reading your project data requires a read-only API key. A bundle installer may prompt for that key during setup.
 
 Ask your agent to find an accessible project and list its equipment. Select one asset and ask for the inspection submissions and published answer versions attached to that record.
 
