@@ -50,7 +50,9 @@ For a live project, [set up QR labels and a mobile inspection form](https://over
 - **MCPB client** — Follow the [bundle instructions](bundle/README.md) to install the [GitHub release](https://github.com/hemora-app/overmap-mcp/releases/tag/v0.1.0). Verify its SHA-256 against the [official MCP Registry record](https://registry.modelcontextprotocol.io/v0.1/servers/io.github.hemora-app%2Fovermap-inspections/versions/latest).
 - **Local stdio client** — Use the source checkout above. Set the command to `node` and supply the absolute path to `cli.js` as the only argument. Use Node.js 22 or newer for either route.
 
-Sign in to [Overmap](https://api.overmap.ai/authentication/api-keys/) and create an expiring read-only key on an authorized account. Supply the key through the client's secure environment as `OVERMAP_API_KEY`. Keep credentials out of prompts, source control and shared configuration. Restart the server after changing keys. Remove the key from your environment and revoke it in Overmap when finished.
+1. [Sign in to Overmap or sign up](https://api.overmap.ai/accounts/login/). Choose your organization and open **Settings → Account → API keys** from the profile menu.
+2. Select **Create**, give the key a name, turn on **Read-only** and choose an expiration. Select **Create** to confirm. Copy the key now. Overmap shows it only once. [API key permissions and revocation](https://api.overmap.ai/docs/guides/authentication/#api-keys)
+3. For the bundle, paste the key alone into the client's protected prompt. For a local process, use the client's secure environment variable `OVERMAP_API_KEY`. Keep keys out of prompts to the model, source control and shared configuration. Restart the server after changing keys. Remove and revoke the key when finished.
 
 ## Compare an ODK Central export with an Overmap inspection
 
