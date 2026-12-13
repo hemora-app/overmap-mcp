@@ -57,4 +57,32 @@ Enter the visit time with seconds and an offset, for example `2026-01-10T08:06:0
 
 The workbook passed conversion with pyxform 5.0.0 and ODK Validate. It follows [XLSForm](https://xlsform.org/en/). Preview it in a disposable project using [ODK](https://docs.getodk.org/xlsform/) or [KoboToolbox](https://support.kobotoolbox.org/getting_started_xlsform.html) before collecting data. Its timestamp constraint checks the format. Check actual calendar dates separately. The workbook and Overmap fields are two implementations of the checklist. This example does not import workbooks into Overmap, read ODK or Kobo exports, or sync data.
 
+## Send a follow-up list to ODK or KoboToolbox
+
+Which pumps should a contractor revisit? In the sample, P-002 was clear. The crew could not assess P-003, even though it recorded a pressure of zero. Give the contractor a list containing only P-003, without sending the answers or the project export.
+
+Use [equipment-round.xlsx](equipment-round.xlsx) for this workflow. It replaces the free-text equipment question with a selection from [equipment.csv](equipment.csv) and adds a required text check. The crew reads the physical tag independently. The supplied CSV includes **both pumps** so you can try a mismatch. It contains synthetic tags only.
+
+From this directory, choose new private output folders outside the checkout.
+
+```sh
+python3 roster.py sample.json ~/pump-follow-up
+python3 roster.py sample.json ~/pump-all-visited --all-visited
+python3 test_roster.py
+```
+
+| Output | Tags | Selection |
+|---|---|---|
+| `pump-follow-up/equipment.csv` | P-003 | Latest selected visit needs review or could not be assessed |
+| `pump-all-visited/equipment.csv` | P-002, P-003 | All assets with a selected published visit |
+
+The [generator](roster.py) compares visit times with UTC offsets. A newer draft or a late upload does not supersede a later visit. Ties at the latest instant stop the export. It also stops for an empty list. Do not reuse an old file in either case. Neither mode covers assets with no published visit.
+
+1. Start with a complete, reviewed [snapshot](#use-your-own-inspection-records) for one authorized crew and site. Record the issue date and scope separately. Check for missing visits, recent corrections and reused tags. Confirm which assets should be sent. Membership in a follow-up list can disclose inspection status.
+2. Share only the workbook and the chosen `equipment.csv` with authorized recipients. Keep the snapshot and tag-to-asset mapping private. Transfer the CSV unchanged. A spreadsheet can turn `002` into `2`. The form uses the [external file](https://docs.getodk.org/form-datasets/) as both the visible label and the saved equipment code.
+3. In [ODK Central](https://docs.getodk.org/central-forms/#forms-with-attachments), add the CSV to the form draft. In [KoboToolbox](https://support.kobotoolbox.org/select_from_file_xls.html), use **Settings → Media** and redeploy after replacing the CSV. Keep the exact filename. Refresh the form and media on each device before leaving connectivity. Retire the previous list.
+4. Test with the two synthetic pumps first. Select P-002 and enter P-003. The tag check should fail. Enter P-002 and finish the form. Change the selection to P-003 and verify that validation requires the matching tag. For a real handover, recheck both tag fields and the assigned list before accepting results.
+
+Local JavaRosa tests loaded the external CSV and rejected a mismatched tag. Check the actual client and offline setup before rollout. Matching text alone cannot prove physical presence. Results stay in the field collection system until your team reconciles them.
+
 For historical ODK records, the [Central comparison](../odk/README.md) uses the same equipment, visit time and pressure names. It requires ODK review metadata in addition to the answers.
