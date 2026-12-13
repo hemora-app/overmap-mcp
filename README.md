@@ -23,6 +23,24 @@ Published: 2026-01-10T15:00:00Z
 
 Two answer versions belong to this inspection. The draft records 900, so the server omits it. The published version records 420. The example knows the pressure unit from the synthetic form revision. In your project, use the original form revision to interpret field IDs and units. The [Overmap Postman collection](https://www.postman.com/overmapai-6672674/documentation/60848036-5a779a87-bf27-471e-b27f-ebeb2ae40bc6) shows how to retrieve that definition with its fifth request.
 
+## Match pump inspections to motor installation history
+
+Which motor was on pump P-002 when the crew took a pressure reading? The crew replaced M-017 with M-024 on January 15. In this [offline example](examples/pump-history.mjs), the first inspection was published two days after the swap. Run it from the same checkout to print both readings as JSON.
+
+```sh
+node examples/pump-history.mjs
+node --test examples/pump-history.test.mjs
+```
+
+| Inspected | Published | Motor at inspection | Pressure |
+|---|---|---|---|
+| Jan 10 | Jan 17 | M-017 | 420 kPa |
+| Jan 16 | Jan 16 | M-024 | 435 kPa |
+
+The MCP client reads published answers for one pump, including the page after a 900 kPa draft. Your app keeps a separate [installation log](examples/motor-history.mjs). Match each visit using the inspection time captured on the form. A visit at the exact changeover belongs to the new motor. A gap or overlap stops the export.
+
+For a live project, [set up QR labels and a mobile inspection form](https://overmap.ai/developers/pump-inspections/). Map each pump ID to its project and asset UUIDs. Include a visit time in UTC and a numeric pressure field in kPa. Verify both field IDs against the submitted form revision. You can also [export published answers as JSON through REST](https://overmap.ai/developers/#json-export).
+
 ## Connect to your own equipment
 
 [Self-service access](https://overmap.ai/pricing/#self-service) is currently free. You need an authorized project with an asset and a recorded inspection to see field data.
@@ -31,6 +49,14 @@ Two answer versions belong to this inspection. The draft records 900, so the ser
 - **Local stdio client** — Use the source checkout above. Set the command to `node` and supply the absolute path to `cli.js` as the only argument. Use Node.js 22 or newer for either route.
 
 Sign in to [Overmap](https://api.overmap.ai/authentication/api-keys/) and create an expiring read-only key on an authorized account. Supply the key through the client's secure environment as `OVERMAP_API_KEY`. Keep credentials out of prompts, source control and shared configuration. Restart the server after changing keys. Remove the key from your environment and revoke it in Overmap when finished.
+
+## Compare an ODK Central export with an Overmap inspection
+
+Already using ODK Collect? [Compare an approved ODK reading with a published Overmap answer](examples/odk/README.md) by equipment ID and visit time. The offline example reads synthetic JSON from both systems and reports a 15 kPa increase for one pump. It requires Node.js 22 or later and no dependencies.
+
+```sh
+node examples/odk/compare.mjs
+```
 
 ## Try an inspection
 

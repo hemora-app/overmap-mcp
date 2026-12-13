@@ -1,0 +1,31 @@
+{
+  "@odata.context": "https://central.example/v1/projects/7/forms/pumps.svc/$metadata#Submissions",
+  "@odata.count": 3,
+  "value": [
+    {
+      "__id": "uuid:00000000-0000-4000-8000-000000000011",
+      "__system": {
+        "reviewState": "approved", "deletedAt": null,
+        "submissionDate": "2026-01-17T07:00:00Z"
+      },
+      "equipment_id": "P-002",
+      "inspected_at": "2026-01-10T14:55:00Z",
+      "pressure_kpa": 420,
+      "photo": "pump02-jan10.jpg"
+    },
+    {
+      "__id": "uuid:00000000-0000-4000-8000-000000000012",
+      "__system": { "reviewState": "rejected", "deletedAt": null },
+      "equipment_id": "P-002",
+      "inspected_at": "2026-01-12T07:00:00Z",
+      "pressure_kpa": 700
+    },
+    {
+      "__id": "uuid:00000000-0000-4000-8000-000000000013",
+      "__system": { "reviewState": "approved", "deletedAt": null },
+      "equipment_id": "P-003",
+      "inspected_at": "2026-01-13T09:00:00Z",
+      "pressure_kpa": 550
+    }
+  ]
+}
