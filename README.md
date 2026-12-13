@@ -78,3 +78,7 @@ Only GET requests to the production Overmap API are supported. Responses can inc
 The server requests 25 records per page. Requests time out after 15 seconds. Large responses can require viewing the record in Overmap directly. If access is denied, check key expiry and the connected account's permissions.
 
 [API reference](https://api.overmap.ai/docs/reference/) · [Contact Overmap](https://overmap.ai/contact/)
+
+## Developer preview
+
+[Preview an inspection setup](setup/README.md) from a source checkout. This separate experimental server needs a locally reviewed plan and independent approval to write. Creation remains gated on the public API contract. The standard reader and downloadable bundle stay read-only.

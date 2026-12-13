@@ -1,3 +1,4 @@
+import './setup/setup.test.mjs';
 import './examples/pump-history.test.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
